@@ -7,6 +7,7 @@ import type { NormalizedContextValue } from './context.js';
 import { evaluateFlag, FlagConfigError } from './local/evaluate.js';
 import type { EvalFlag } from './local/evaluate.js';
 import { toFlagMetadata } from './metadata.js';
+import { withSdkHeader } from './sdk-header.js';
 import { FlagshipError, FlagshipErrorCode, isBindingOptions } from './types.js';
 import type { FlagshipBinding, FlagshipBindingEvaluationDetails, FlagshipServerProviderOptions } from './types.js';
 
@@ -175,7 +176,7 @@ export class FlagshipServerProvider implements Provider {
 				// Fail fast if the definitions URL cannot be derived.
 				resolveDefinitionsEndpoint(options);
 			}
-			this.client = new FlagshipClient(options);
+			this.client = new FlagshipClient({ ...options, fetch: withSdkHeader(options.fetch) });
 			this.binding = undefined;
 			this.accountId = options.accountId;
 			this.resolve = this.localEvaluation ? this.resolveViaLocal.bind(this) : this.resolveViaHttp.bind(this);

@@ -689,6 +689,7 @@ describe('FlagshipServerProvider', () => {
 			expect(callArgs[1].headers).toEqual({
 				'X-API-Key': 'test-key',
 				'X-Custom-Header': 'test-value',
+				'Flagship-SDK': expect.stringMatching(/^typescript\/\d/),
 			});
 		});
 	});

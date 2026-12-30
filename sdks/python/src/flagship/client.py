@@ -2,6 +2,7 @@ import asyncio
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from importlib.metadata import version
 from typing import Any, TypeVar
 from urllib.parse import quote
 
@@ -19,6 +20,8 @@ from .context import JsonValue, context_to_query_params, normalize_context
 __all__ = ["FLAGSHIP_DEFAULT_BASE_URL", "FlagshipClient", "resolve_definitions_endpoint"]
 
 FLAGSHIP_DEFAULT_BASE_URL = "https://api.cloudflare.com"
+
+_SDK_HEADERS = {"Flagship-SDK": f"python/{version('cloudflare-flagship')}"}
 
 _MAX_RETRIES = 10
 _MAX_RETRY_DELAY = 30.0
@@ -75,8 +78,8 @@ class FlagshipClient:
         self.retries = min(retries, _MAX_RETRIES)
         self.retry_delay = min(retry_delay, _MAX_RETRY_DELAY)
         self._headers_factory = _compose_headers_factory(auth_token, headers_factory)
-        self._sync_client = httpx.Client(timeout=timeout)
-        self._async_client = httpx.AsyncClient(timeout=timeout)
+        self._sync_client = httpx.Client(timeout=timeout, headers=_SDK_HEADERS)
+        self._async_client = httpx.AsyncClient(timeout=timeout, headers=_SDK_HEADERS)
 
     def close(self) -> None:
         self._sync_client.close()

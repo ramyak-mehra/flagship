@@ -12,7 +12,7 @@ from openfeature.exception import (
     ParseError,
 )
 
-from flagship import FLAGSHIP_DEFAULT_BASE_URL, FlagshipClient
+from flagship import FLAGSHIP_DEFAULT_BASE_URL, FlagshipClient, __version__
 
 ENDPOINT_REGEX = r".*/evaluate.*"
 
@@ -215,6 +215,29 @@ def test_headers_factory_overrides_auth_token() -> None:
         headers_factory=lambda: {"Authorization": "Basic abc"},
     ).evaluate("k")
     assert route.calls[0].request.headers["authorization"] == "Basic abc"
+
+
+@respx.mock
+def test_sends_sdk_header_and_leaves_user_agent_alone() -> None:
+    route = respx.get(url__regex=ENDPOINT_REGEX).mock(return_value=_ok())
+    _client(headers_factory=lambda: {"User-Agent": "my-app/1.0"}).evaluate("k")
+    headers = route.calls[0].request.headers
+    assert headers["flagship-sdk"] == f"python/{__version__}"
+    assert headers["user-agent"] == "my-app/1.0"
+
+
+@respx.mock
+def test_headers_factory_overrides_sdk_header() -> None:
+    route = respx.get(url__regex=ENDPOINT_REGEX).mock(return_value=_ok())
+    _client(headers_factory=lambda: {"flagship-sdk": "wrapper/1.0.0"}).evaluate("k")
+    assert route.calls[0].request.headers.get_list("flagship-sdk") == ["wrapper/1.0.0"]
+
+
+@respx.mock
+async def test_async_sends_sdk_header() -> None:
+    route = respx.get(url__regex=ENDPOINT_REGEX).mock(return_value=_ok())
+    await _client().evaluate_async("k")
+    assert route.calls[0].request.headers["flagship-sdk"] == f"python/{__version__}"
 
 
 # --- async ------------------------------------------------------------------

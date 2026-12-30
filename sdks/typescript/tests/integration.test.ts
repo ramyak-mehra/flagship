@@ -292,6 +292,7 @@ describe('Flagship Integration Tests', () => {
 			expect(callArgs[1].headers).toEqual({
 				'X-API-Key': 'secret-key',
 				'X-Custom-Header': 'custom-value',
+				'Flagship-SDK': expect.stringMatching(/^typescript\/\d/),
 			});
 		});
 	});

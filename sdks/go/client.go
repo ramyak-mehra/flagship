@@ -178,6 +178,8 @@ func (c *FlagshipClient) requestHeaders(ctx context.Context) (http.Header, error
 		}
 	}
 
+	setSDKHeader(headers)
+
 	return headers, nil
 }
 
